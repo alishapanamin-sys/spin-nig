@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Try Your Luck</title>
+  <meta name="description" content="A mobile entertainment experience available in Nigeria." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --text:#eaf0ff;
+      --muted:#a9b4d6;
+      --btn:#2d6bff;
+      --btn2:#17c964;
+      --warn:#ffd666;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #22306b 0%, var(--bg) 55%, #050815 100%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .wrap{width:min(520px, 100%);}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .top{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      margin-bottom:14px;
+    }
+    h1{
+      font-size: 20px;
+      line-height: 1.2;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin:6px 0 0 0;
+      color:var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .badge{
+      font-size:12px;
+      color:#0b1020;
+      background: var(--warn);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      white-space:nowrap;
+      box-shadow: 0 8px 20px rgba(255,214,102,.25);
+    }
+
+    .wheel-area{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+      padding:10px 0 6px;
+    }
+    .wheel-shell{
+      position:relative;
+      width:min(320px, 90vw);
+      aspect-ratio:1/1;
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,.02);
+    }
+    canvas{
+      width:100%;
+      height:100%;
+      border-radius:999px;
+      display:block;
+    }
+    .pointer{
+      position:absolute;
+      top:-8px;
+      left:50%;
+      transform:translateX(-50%);
+      width:0;height:0;
+      border-left:12px solid transparent;
+      border-right:12px solid transparent;
+      border-top:18px solid #ffffff;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.35));
+    }
+
+    .btns{
+      width:100%;
+      display:flex;
+      gap:10px;
+      margin-top:6px;
+    }
+    button{
+      appearance:none;
+      border:0;
+      width:100%;
+      padding:14px 14px;
+      border-radius: 14px;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .08s ease, filter .15s ease, opacity .2s ease;
+      letter-spacing:.2px;
+    }
+    button:active{transform: scale(.99)}
+    .primary{background: var(--btn); color:white;}
+    .secondary{background: rgba(255,255,255,.10); color: var(--text); border:1px solid rgba(255,255,255,.14);}
+    .continue{background: var(--btn2); color:#07110b; display:none;}
+    button[disabled]{opacity:.55; cursor:not-allowed}
+
+    .result{
+      width:100%;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding:12px 12px;
+      margin-top:10px;
+      display:none;
+    }
+    .result strong{display:block; font-size:14px; margin-bottom:4px;}
+    .result p{margin:0; color:var(--muted); font-size:13px; line-height:1.35;}
+
+    .disclaimer{
+      margin-top:14px;
+      padding:12px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.4;
+    }
+    .disclaimer b{color:var(--text)}
+    .links{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:10px;
+      font-size:12px;
+      color: var(--muted);
+    }
+    .links a{color: #cfe0ff; text-decoration:none}
+    .links a:hover{text-decoration:underline}
+
+    .tiny{
+      margin-top:10px;
+      text-align:center;
+      color: rgba(255,255,255,.55);
+      font-size:11px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="top">
+        <div>
+          <h1>🎮 Try Your Luck Today</h1>
+          <p class="sub">A mobile entertainment experience available in Nigeria.</p>
+        </div>
+        <div class="badge">Mobile Service</div>
+      </div>
+
+      <div class="wheel-area">
+        <div class="wheel-shell" aria-label="Spin wheel">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="600" height="600"></canvas>
+        </div>
+
+        <div class="btns">
+          <button id="spinBtn" class="primary">Spin Now</button>
+          <button id="resetBtn" class="secondary" type="button">Reset</button>
+        </div>
+
+        <div id="resultBox" class="result" role="status" aria-live="polite">
+          <strong id="resultTitle">Result</strong>
+          <p id="resultText"></p>
+        </div>
+
+        <button id="continueBtn" class="continue" type="button">Continue</button>
+
+        <div class="disclaimer">
+          <b>Important:</b> This is a <b>subscription-based</b> mobile entertainment service.
+          <br />
+          <b>Charges may apply</b> via your mobile carrier. Please ensure you are the account holder before continuing.
+        </div>
+
+        <div class="links">
+          <a href="terms.html" rel="nofollow">Terms &amp; Conditions</a>
+          <a href="privacy.html" rel="nofollow">Privacy Policy</a>
+          <a href="mailto:support@yourdomain.com" rel="nofollow">Contact Support</a>
+        </div>
+
+        <div class="tiny">© <span id="year"></span> Entertainment Service • Nigeria</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================
+    // ✅ CHANGE THIS OFFER URL
+    // =========================
+    const OFFER_URL = "https://YOUR_SMARTLINK_OR_OFFER_URL_HERE";
+
+    // Wheel setup (compliance-safe: no "iPhone", no cash, no "guaranteed")
+    const slices = [
+      "Bonus Chance",
+      "Entertainment Pack",
+      "Extra Try",
+      "Reward Opportunity",
+      "Mystery Option",
+      "Premium Access"
+    ];
+
+    // You can change colors if you want
+    const colors = ["#2d6bff","#7b61ff","#17c964","#ffb020","#ff5c8a","#00c2ff"];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const continueBtn = document.getElementById("continueBtn");
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    let angle = 0;               // current rotation
+    let spinning = false;
+
+    function drawWheel() {
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2;
+      const r = Math.min(cx, cy) - 8;
+      ctx.clearRect(0, 0, w, h);
+
+      // Outer shadow ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,.25)";
+      ctx.fill();
+      ctx.restore();
+
+      const arc = (Math.PI * 2) / slices.length;
+
+      // Draw slices
+      for (let i = 0; i < slices.length; i++) {
+        const start = angle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+
+        // Text
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(255,255,255,.95)";
+        ctx.font = "700 22px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+        ctx.fillText(slices[i], r - 18, 8);
+        ctx.restore();
+      }
+
+      // Center cap
+      ctx.beginPath();
+      ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,.25)";
+      ctx.fill();
+
+      // Center text
+      ctx.fillStyle = "rgba(255,255,255,.95)";
+      ctx.font = "800 22px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("SPIN", cx, cy + 8);
+    }
+
+    function pickResult() {
+      // Pointer at top (12 o'clock). Convert angle to index.
+      const arc = (Math.PI * 2) / slices.length;
+      const normalized = (Math.PI * 2 - (angle % (Math.PI * 2))) % (Math.PI * 2);
+      const index = Math.floor(normalized / arc) % slices.length;
+      return { index, label: slices[index] };
+    }
+
+    function showResult(label) {
+      resultBox.style.display = "block";
+      resultTitle.textContent = "You unlocked:";
+      resultText.textContent = `${label}. Tap Continue to proceed.`;
+      continueBtn.style.display = "block";
+    }
+
+    function resetUI() {
+      resultBox.style.display = "none";
+      continueBtn.style.display = "none";
+      spinBtn.disabled = false;
+      spinning = false;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function spin() {
+      if (spinning) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      resultBox.style.display = "none";
+      continueBtn.style.display = "none";
+
+      const spins = 6 + Math.random() * 3; // 6-9 full rotations
+      const target = angle + spins * Math.PI * 2 + (Math.random() * Math.PI * 2);
+      const startAngle = angle;
+      const duration = 2200 + Math.random() * 700;
+      const start = performance.now();
+
+      function frame(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = easeOutCubic(t);
+        angle = startAngle + (target - startAngle) * eased;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          const res = pickResult();
+          showResult(res.label);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Events
+    spinBtn.addEventListener("click", spin);
+    resetBtn.addEventListener("click", () => {
+      angle = 0;
+      drawWheel();
+      resetUI();
+    });
+
+    continueBtn.addEventListener("click", () => {
+      // You can append tracking params here if needed
+      window.location.href = OFFER_URL;
+    });
+
+    // Init
+    drawWheel();
+  </script>
+</body>
+</html>
